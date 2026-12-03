@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
-import { MESSAGE_STATUSES, DEFAULT_MESSAGE_STATUS } from "../constants/index.js";
+import {
+  MESSAGE_STATUSES,
+  DEFAULT_MESSAGE_STATUS,
+} from "../constants/index.js";
 
 const messageSchema = new mongoose.Schema(
   {
@@ -98,6 +101,8 @@ const messageSchema = new mongoose.Schema(
 
 messageSchema.index({ createdAt: -1 });
 messageSchema.index({ status: 1, createdAt: -1 });
+messageSchema.index({ isArchived: 1, isSpam: 1, createdAt: -1 });
+messageSchema.index({ isArchived: 1, isSpam: 1, status: 1 });
 messageSchema.index({ isArchived: 1, createdAt: -1 });
 messageSchema.index({ isSpam: 1, createdAt: -1 });
 messageSchema.index({ ipAddress: 1, createdAt: -1 });

@@ -1,5 +1,9 @@
 import { createElement, useEffect, useRef, useState } from "react";
-import { Phone as PhoneIcon, Email as EmailIcon, LocationOn as LocationOnIcon } from "@mui/icons-material";
+import {
+  Phone as PhoneIcon,
+  Email as EmailIcon,
+  LocationOn as LocationOnIcon,
+} from "@mui/icons-material";
 
 import { useProfile } from "../../hooks/useProfile";
 import { useAbout } from "../../hooks/useAbout";
@@ -17,7 +21,15 @@ const EXTRA_SERVICE_OPTIONS = ["Offer a role", "Other"];
 function formatAddress(address) {
   if (!address) return "";
   const { line1, line2, city, state, postalCode, country } = address;
-  return [line1, line2, [city, state].filter(Boolean).join(", "), postalCode, country].filter(Boolean).join(", ");
+  return [
+    line1,
+    line2,
+    [city, state].filter(Boolean).join(", "),
+    postalCode,
+    country,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 const inputStyles = {
@@ -35,17 +47,23 @@ const inputStyles = {
 
 export default function Contact() {
   const { isPreview } = usePreviewMode();
-  const { data: profile, isLoading: profileLoading } = useProfile({ preview: isPreview });
+  const { data: profile, isLoading: profileLoading } = useProfile({
+    preview: isPreview,
+  });
   const { data: about } = useAbout({ preview: isPreview });
-  const { data: settings } = usePublicSiteSettings();
-  const { data: seo } = usePublicSeo();
+  const { data: settings } = usePublicSiteSettings({ preview: isPreview });
+  const { data: seo } = usePublicSeo({ preview: isPreview });
   const { mutateAsync: sendMessage, isPending } = useSendMessage();
 
-  const canonical = seo?.canonicalBaseUrl ? `${seo.canonicalBaseUrl}/contact` : "";
+  const canonical = seo?.canonicalBaseUrl
+    ? `${seo.canonicalBaseUrl}/contact`
+    : "";
 
   useDocumentHead(
     buildPageSeo(seo, {
-      pageTitle: seo?.defaultMetaTitle ? `Contact — ${seo.defaultMetaTitle}` : "Contact",
+      pageTitle: seo?.defaultMetaTitle
+        ? `Contact — ${seo.defaultMetaTitle}`
+        : "Contact",
       pageCanonical: canonical,
     }),
   );
@@ -96,22 +114,46 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState("");
   const successHeadingRef = useRef(null);
-  useEffect(() => { if (submitted) successHeadingRef.current?.focus(); }, [submitted]);
+  useEffect(() => {
+    if (submitted) successHeadingRef.current?.focus();
+  }, [submitted]);
 
-  const handleChange = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  const handleChange = (field) => (e) =>
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
   const handleFocus = (e) => (e.target.style.borderColor = "#00ff88");
   const handleBlur = (e) => (e.target.style.borderColor = "#707074");
 
-  const serviceOptions = [...(about?.services ?? []).map((s) => s.title), ...EXTRA_SERVICE_OPTIONS];
+  const serviceOptions = [
+    ...(about?.services ?? []).map((s) => s.title),
+    ...EXTRA_SERVICE_OPTIONS,
+  ];
 
-  const contactEmail = settings?.contactEmails?.[0]?.email || profile?.email || "";
-  const contactPhone = settings?.contactPhones?.[0]?.phone || profile?.phone || "";
-  const contactAddress = formatAddress(settings?.contactAddress) || profile?.location || "";
+  const contactEmail =
+    settings?.contactEmails?.[0]?.email || profile?.email || "";
+  const contactPhone =
+    settings?.contactPhones?.[0]?.phone || profile?.phone || "";
+  const contactAddress =
+    formatAddress(settings?.contactAddress) || profile?.location || "";
 
   const contactInfo = [
-    { icon: PhoneIcon, label: "Phone", value: contactPhone, href: contactPhone ? `tel:${contactPhone.replace(/\s+/g, "")}` : null },
-    { icon: EmailIcon, label: "Email", value: contactEmail, href: contactEmail ? `mailto:${contactEmail}` : null },
-    { icon: LocationOnIcon, label: "Address", value: contactAddress, href: null },
+    {
+      icon: PhoneIcon,
+      label: "Phone",
+      value: contactPhone,
+      href: contactPhone ? `tel:${contactPhone.replace(/\s+/g, "")}` : null,
+    },
+    {
+      icon: EmailIcon,
+      label: "Email",
+      value: contactEmail,
+      href: contactEmail ? `mailto:${contactEmail}` : null,
+    },
+    {
+      icon: LocationOnIcon,
+      label: "Address",
+      value: contactAddress,
+      href: null,
+    },
   ].filter((item) => item.value);
 
   const handleSubmit = async (event) => {
@@ -119,8 +161,16 @@ export default function Contact() {
     setFormError("");
 
     const fullname = `${form.firstName} ${form.lastName}`.trim();
-    if (!isContactFormValid({ fullname, email: form.email, message: form.message })) {
-      setFormError("Please fill in your name, email, and a message of at least 10 characters.");
+    if (
+      !isContactFormValid({
+        fullname,
+        email: form.email,
+        message: form.message,
+      })
+    ) {
+      setFormError(
+        "Please fill in your name, email, and a message of at least 10 characters.",
+      );
       return;
     }
 
@@ -142,9 +192,20 @@ export default function Contact() {
       });
       if (!isPreview) trackPortfolioEvent("contact_request");
       setSubmitted(true);
-      setForm({ firstName: "", lastName: "", email: "", phone: "", service: "", message: "", website: "" });
+      setForm({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        service: "",
+        message: "",
+        website: "",
+      });
     } catch (err) {
-      setFormError(err.message || "Something went wrong while sending your message. Please try again.");
+      setFormError(
+        err.message ||
+          "Something went wrong while sending your message. Please try again.",
+      );
     }
   };
 
@@ -152,16 +213,34 @@ export default function Contact() {
     <div className="page-enter">
       <section className="section-container py-16">
         <div className="flex flex-col lg:flex-row gap-12 items-start">
-          <div className="flex-1 w-full lg:w-2/3 rounded-2xl p-8 md:p-10" style={{ backgroundColor: "var(--bg-secondary)" }}>
+          <div
+            className="flex-1 w-full lg:w-2/3 rounded-2xl p-8 md:p-10"
+            style={{ backgroundColor: "var(--bg-secondary)" }}
+          >
             {submitted ? (
-              <div className="flex flex-col items-center justify-center py-16 gap-4" role="status" aria-live="polite">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: "rgba(0,255,136,0.15)" }}>
+              <div
+                className="flex flex-col items-center justify-center py-16 gap-4"
+                role="status"
+                aria-live="polite"
+              >
+                <div
+                  className="w-16 h-16 rounded-full flex items-center justify-center"
+                  style={{ backgroundColor: "rgba(0,255,136,0.15)" }}
+                >
                   <EmailIcon sx={{ color: "var(--accent)", fontSize: 32 }} />
                 </div>
-                <h3 ref={successHeadingRef} tabIndex={-1} className="font-mono text-xl font-bold" style={{ color: "var(--accent)" }}>
+                <h3
+                  ref={successHeadingRef}
+                  tabIndex={-1}
+                  className="font-mono text-xl font-bold"
+                  style={{ color: "var(--accent)" }}
+                >
                   Message sent!
                 </h3>
-                <p className="font-mono text-sm text-center" style={{ color: "var(--text-secondary)" }}>
+                <p
+                  className="font-mono text-sm text-center"
+                  style={{ color: "var(--text-secondary)" }}
+                >
                   Thanks for reaching out. I&apos;ll get back to you soon.
                 </p>
                 <button
@@ -174,7 +253,10 @@ export default function Contact() {
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
-                <h2 className="font-mono text-3xl md:text-4xl font-bold mb-8" style={{ color: "var(--accent)" }}>
+                <h2
+                  className="font-mono text-3xl md:text-4xl font-bold mb-8"
+                  style={{ color: "var(--accent)" }}
+                >
                   Let&apos;s work together
                 </h2>
 
@@ -182,7 +264,11 @@ export default function Contact() {
                   <div
                     id="contact-form-error"
                     className="font-mono text-xs px-4 py-3 rounded-lg mb-6"
-                    style={{ backgroundColor: "rgba(214,83,74,0.12)", border: "1px solid rgba(214,83,74,0.35)", color: "#e08c85" }}
+                    style={{
+                      backgroundColor: "rgba(214,83,74,0.12)",
+                      border: "1px solid rgba(214,83,74,0.35)",
+                      color: "#e08c85",
+                    }}
                     role="alert"
                   >
                     {formError}
@@ -190,17 +276,93 @@ export default function Contact() {
                 )}
 
                 <div className="flex flex-col sm:flex-row gap-4 mb-4">
-                  <label className="flex-1"><span className="contact-field-label">First name</span><input id="contact-first-name" name="firstName" type="text" autoComplete="given-name" required placeholder="First Name" value={form.firstName} onChange={handleChange("firstName")} onFocus={handleFocus} onBlur={handleBlur} aria-describedby={formError ? "contact-form-error" : undefined} style={inputStyles} /></label>
-                  <label className="flex-1"><span className="contact-field-label">Last name</span><input id="contact-last-name" name="lastName" type="text" autoComplete="family-name" required placeholder="Last Name" value={form.lastName} onChange={handleChange("lastName")} onFocus={handleFocus} onBlur={handleBlur} aria-describedby={formError ? "contact-form-error" : undefined} style={inputStyles} /></label>
+                  <label className="flex-1">
+                    <span className="contact-field-label">First name</span>
+                    <input
+                      id="contact-first-name"
+                      name="firstName"
+                      type="text"
+                      autoComplete="given-name"
+                      required
+                      placeholder="First Name"
+                      value={form.firstName}
+                      onChange={handleChange("firstName")}
+                      onFocus={handleFocus}
+                      onBlur={handleBlur}
+                      aria-describedby={
+                        formError ? "contact-form-error" : undefined
+                      }
+                      style={inputStyles}
+                    />
+                  </label>
+                  <label className="flex-1">
+                    <span className="contact-field-label">Last name</span>
+                    <input
+                      id="contact-last-name"
+                      name="lastName"
+                      type="text"
+                      autoComplete="family-name"
+                      required
+                      placeholder="Last Name"
+                      value={form.lastName}
+                      onChange={handleChange("lastName")}
+                      onFocus={handleFocus}
+                      onBlur={handleBlur}
+                      aria-describedby={
+                        formError ? "contact-form-error" : undefined
+                      }
+                      style={inputStyles}
+                    />
+                  </label>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-4 mb-4">
-                  <label className="flex-1"><span className="contact-field-label">Email address</span><input id="contact-email" name="email" type="email" autoComplete="email" required placeholder="Email Address" value={form.email} onChange={handleChange("email")} onFocus={handleFocus} onBlur={handleBlur} aria-describedby={formError ? "contact-form-error" : undefined} style={inputStyles} /></label>
-                  <label className="flex-1"><span className="contact-field-label">Phone number (optional)</span><input id="contact-phone" name="phone" type="tel" autoComplete="tel" placeholder="Phone" value={form.phone} onChange={handleChange("phone")} onFocus={handleFocus} onBlur={handleBlur} style={inputStyles} /></label>
+                  <label className="flex-1">
+                    <span className="contact-field-label">Email address</span>
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      placeholder="Email Address"
+                      value={form.email}
+                      onChange={handleChange("email")}
+                      onFocus={handleFocus}
+                      onBlur={handleBlur}
+                      aria-describedby={
+                        formError ? "contact-form-error" : undefined
+                      }
+                      style={inputStyles}
+                    />
+                  </label>
+                  <label className="flex-1">
+                    <span className="contact-field-label">
+                      Phone number (optional)
+                    </span>
+                    <input
+                      id="contact-phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="Phone"
+                      value={form.phone}
+                      onChange={handleChange("phone")}
+                      onFocus={handleFocus}
+                      onBlur={handleBlur}
+                      style={inputStyles}
+                    />
+                  </label>
                 </div>
 
                 <div className="mb-4">
-                  <label htmlFor="contact-service" className="contact-field-label">Service of interest (optional)</label><select
+                  <label
+                    htmlFor="contact-service"
+                    className="contact-field-label"
+                  >
+                    Service of interest (optional)
+                  </label>
+                  <select
                     id="contact-service"
                     name="service"
                     value={form.service}
@@ -230,7 +392,13 @@ export default function Contact() {
                 </div>
 
                 <div className="mb-6">
-                  <label htmlFor="contact-message" className="contact-field-label">Your message</label><textarea
+                  <label
+                    htmlFor="contact-message"
+                    className="contact-field-label"
+                  >
+                    Your message
+                  </label>
+                  <textarea
                     id="contact-message"
                     name="message"
                     required
@@ -241,7 +409,11 @@ export default function Contact() {
                     onChange={handleChange("message")}
                     onFocus={handleFocus}
                     onBlur={handleBlur}
-                    style={{ ...inputStyles, resize: "vertical", minHeight: "120px" }}
+                    style={{
+                      ...inputStyles,
+                      resize: "vertical",
+                      minHeight: "120px",
+                    }}
                   />
                 </div>
 
@@ -253,7 +425,13 @@ export default function Contact() {
                   onChange={handleChange("website")}
                   tabIndex={-1}
                   autoComplete="off"
-                  style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+                  style={{
+                    position: "absolute",
+                    left: "-9999px",
+                    width: 1,
+                    height: 1,
+                    opacity: 0,
+                  }}
                   aria-hidden="true"
                 />
 
@@ -269,13 +447,19 @@ export default function Contact() {
                     opacity: isPending ? 0.6 : 1,
                   }}
                   onMouseEnter={(e) => {
-                    if (!isPending) e.currentTarget.style.backgroundColor = "var(--accent-dark)";
+                    if (!isPending)
+                      e.currentTarget.style.backgroundColor =
+                        "var(--accent-dark)";
                   }}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--accent)")}
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.backgroundColor = "var(--accent)")
+                  }
                 >
                   {isPending ? "Sending..." : "Send message"}
                 </button>
-                <span className="sr-only" role="status" aria-live="polite">{isPending ? "Sending your message" : ""}</span>
+                <span className="sr-only" role="status" aria-live="polite">
+                  {isPending ? "Sending your message" : ""}
+                </span>
               </form>
             )}
           </div>
@@ -293,7 +477,10 @@ export default function Contact() {
               ))}
 
             {!profileLoading && contactInfo.length === 0 && (
-              <p className="font-mono text-sm" style={{ color: "var(--text-secondary)" }}>
+              <p
+                className="font-mono text-sm"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 Contact information coming soon.
               </p>
             )}
@@ -301,25 +488,46 @@ export default function Contact() {
             {!profileLoading &&
               contactInfo.map(({ icon, label, value, href }) => (
                 <div key={label} className="flex items-center gap-6">
-                  <div className="flex items-center justify-center w-14 h-14 rounded-lg flex-shrink-0" style={{ backgroundColor: "var(--bg-secondary)" }}>
-                    {createElement(icon, { sx: { color: "var(--accent)", fontSize: 24 } })}
+                  <div
+                    className="flex items-center justify-center w-14 h-14 rounded-lg flex-shrink-0"
+                    style={{ backgroundColor: "var(--bg-secondary)" }}
+                  >
+                    {createElement(icon, {
+                      sx: { color: "var(--accent)", fontSize: 24 },
+                    })}
                   </div>
                   <div>
-                    <p className="font-mono text-sm mb-1" style={{ color: "var(--text-muted)" }}>
+                    <p
+                      className="font-mono text-sm mb-1"
+                      style={{ color: "var(--text-muted)" }}
+                    >
                       {label}
                     </p>
                     {href ? (
                       <a
                         href={href}
                         className="font-mono text-base no-underline transition-colors duration-200"
-                        style={{ color: "var(--text-primary)", textDecoration: "none" }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent)")}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+                        style={{
+                          color: "var(--text-primary)",
+                          textDecoration: "none",
+                        }}
+                        onMouseEnter={(e) =>
+                          (e.currentTarget.style.color = "var(--accent)")
+                        }
+                        onMouseLeave={(e) =>
+                          (e.currentTarget.style.color = "var(--text-primary)")
+                        }
                       >
                         {value}
                       </a>
                     ) : (
-                      <p className="font-mono text-base" style={{ color: "var(--text-primary)", whiteSpace: "pre-line" }}>
+                      <p
+                        className="font-mono text-base"
+                        style={{
+                          color: "var(--text-primary)",
+                          whiteSpace: "pre-line",
+                        }}
+                      >
                         {value}
                       </p>
                     )}

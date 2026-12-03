@@ -5,7 +5,7 @@ export default function PrivateRoute({ children }) {
   const { authState, verify } = useAuth();
   const location = useLocation();
 
-  if (authState === "pending") {
+  if (authState === "idle" || authState === "pending") {
     return (
       <p style={{ padding: "40px", color: "var(--light-gray)" }}>
         Verifying session…

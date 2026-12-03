@@ -279,9 +279,11 @@ textarea::placeholder {
   outline-offset: 3px;
 }
 
-/* Prevent double borders on MUI text fields, which use fieldsets for focus */
+/* Prevent double borders on MUI text fields and rich-text editors, which handle focus on their outer container */
 .MuiInputBase-root:focus-visible,
-.MuiInputBase-input:focus-visible {
+.MuiInputBase-input:focus-visible,
+.tiptap-content:focus-visible,
+.ProseMirror:focus-visible {
   outline: none !important;
 }
 

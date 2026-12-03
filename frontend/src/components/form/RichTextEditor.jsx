@@ -168,6 +168,18 @@ export default function RichTextEditor({
           borderRadius: 2,
           overflow: "hidden",
           opacity: disabled ? 0.6 : 1,
+          transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+          "&:hover": disabled
+            ? undefined
+            : {
+                borderColor: "primary.main",
+              },
+          "&:focus-within": disabled
+            ? undefined
+            : {
+                borderColor: "primary.main",
+                boxShadow: (theme) => `0 0 0 1px ${theme.palette.primary.main}`,
+              },
         }}
       >
         <Box
@@ -317,12 +329,29 @@ export default function RichTextEditor({
         <Divider />
 
         <Box
+          onMouseDown={(e) => {
+            if (disabled) return;
+            if (!e.target.closest(".tiptap-content")) {
+              e.preventDefault();
+              editor.commands.focus("end");
+            }
+          }}
           sx={{
             minHeight,
-            px: 1.5,
-            py: 1.25,
+            display: "flex",
+            flexDirection: "column",
+            cursor: disabled ? "not-allowed" : "text",
+            "& > div": {
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+            },
             "& .tiptap-content": {
-              outline: "none",
+              flex: 1,
+              width: "100%",
+              px: 1.5,
+              py: 1.25,
+              outline: "none !important",
               fontSize: 14,
               lineHeight: 1.7,
             },

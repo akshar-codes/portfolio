@@ -91,7 +91,7 @@ function ItemCard({ dateRange, title, subtitle, description, logo }) {
             ))}
           </ul>
         ) : (
-          <p
+          <div
             className="font-mono text-sm leading-relaxed"
             style={{ color: "var(--text-secondary)" }}
             dangerouslySetInnerHTML={{ __html: description }}

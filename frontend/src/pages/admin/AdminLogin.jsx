@@ -35,11 +35,15 @@ export default function AdminLogin() {
     if (status === "google-unavailable")
       toast.error("Google sign-in is not configured on the server.");
     if (status === "otp-required") {
-      toast.success("Google sign-in verified. Enter the email code to continue.");
+      toast.success(
+        "Google sign-in verified. Enter the email code to continue.",
+      );
       window.history.replaceState({}, "", location.pathname);
     }
     if (status === "otp-failed")
-      toast.error("Could not send the verification code. Please try signing in again.");
+      toast.error(
+        "Could not send the verification code. Please try signing in again.",
+      );
   }, [location.pathname, location.search]);
 
   const loginWithPassword = async (event) => {
@@ -53,7 +57,9 @@ export default function AdminLogin() {
         password,
       });
       setStage("otp");
-      toast.success(envelope?.message ?? "Check your email for a verification code.");
+      toast.success(
+        envelope?.message ?? "Check your email for a verification code.",
+      );
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -77,7 +83,11 @@ export default function AdminLogin() {
     }
   };
 
-  if (authState === "pending" || authState === "authenticated") {
+  if (
+    authState === "idle" ||
+    authState === "pending" ||
+    authState === "authenticated"
+  ) {
     return (
       <div className="admin-login-wrap">
         <div className="admin-shell__loading">
@@ -91,10 +101,13 @@ export default function AdminLogin() {
     <div className="admin-login-wrap">
       <div className="admin-login-card">
         <div className="admin-login-card__header">
-          <div className="admin-login-card__logo" aria-hidden="true">🔐</div>
+          <div className="admin-login-card__logo" aria-hidden="true">
+            🔐
+          </div>
           <h1 className="admin-login-card__title">Admin Login</h1>
           <p className="admin-login-card__sub">
-            Sign in with Google or your admin password. Email verification is required either way.
+            Sign in with Google or your admin password. Email verification is
+            required either way.
           </p>
         </div>
         <div className="admin-divider" />
@@ -102,7 +115,8 @@ export default function AdminLogin() {
         {stage === "otp" ? (
           <form className="admin-form" onSubmit={verifyCode}>
             <p className="admin-login-card__sub">
-              Enter the 6-digit code sent to the configured admin email. The code expires in 10 minutes.
+              Enter the 6-digit code sent to the configured admin email. The
+              code expires in 10 minutes.
             </p>
             <div className="admin-form__field">
               <label className="admin-form__label" htmlFor="admin-code">
@@ -114,14 +128,20 @@ export default function AdminLogin() {
                 className="form-input"
                 placeholder="6-digit code"
                 value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                onChange={(event) =>
+                  setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                }
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 required
                 autoFocus
               />
             </div>
-            <button type="submit" className="btn btn--primary btn--block" disabled={loading}>
+            <button
+              type="submit"
+              className="btn btn--primary btn--block"
+              disabled={loading}
+            >
               {loading ? "Please wait…" : "Verify code and sign in"}
             </button>
             <button
@@ -143,17 +163,25 @@ export default function AdminLogin() {
             <a
               className="btn btn--primary btn--block"
               href={`${API_BASE_URL.replace(/\/$/, "")}/admin/login/google`}
-              style={{ padding: "13px 20px", fontSize: 14, textAlign: "center", textDecoration: "none" }}
+              style={{
+                padding: "13px 20px",
+                fontSize: 14,
+                textAlign: "center",
+                textDecoration: "none",
+              }}
             >
               Continue with Google
             </a>
             <div className="admin-divider" />
             <p className="admin-login-card__sub">
-              Or enter your admin email and password. A verification code will be sent after your password is accepted.
+              Or enter your admin email and password. A verification code will
+              be sent after your password is accepted.
             </p>
             <form className="admin-form" onSubmit={loginWithPassword}>
               <div className="admin-form__field">
-                <label className="admin-form__label" htmlFor="admin-email">Admin email</label>
+                <label className="admin-form__label" htmlFor="admin-email">
+                  Admin email
+                </label>
                 <input
                   id="admin-email"
                   type="email"
@@ -167,7 +195,9 @@ export default function AdminLogin() {
                 />
               </div>
               <div className="admin-form__field">
-                <label className="admin-form__label" htmlFor="admin-password">Password</label>
+                <label className="admin-form__label" htmlFor="admin-password">
+                  Password
+                </label>
                 <input
                   id="admin-password"
                   type="password"
@@ -180,7 +210,11 @@ export default function AdminLogin() {
                   disabled={loading}
                 />
               </div>
-              <button type="submit" className="btn btn--primary btn--block" disabled={loading}>
+              <button
+                type="submit"
+                className="btn btn--primary btn--block"
+                disabled={loading}
+              >
                 {loading ? "Please wait…" : "Continue with password"}
               </button>
             </form>

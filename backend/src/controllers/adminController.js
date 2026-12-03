@@ -14,6 +14,7 @@ import { recordActivity } from "../services/activityLogService.js";
 import logger from "../utils/logger.js";
 import AppError from "../utils/AppError.js";
 import passport from "../config/passport.js";
+import { invalidateAdminSessionCache } from "../middleware/authMiddleware.js";
 import {
   startAdminPasswordLogin,
   startAdminGoogleLogin,
@@ -62,6 +63,7 @@ export const verifyAdminOtpHandler = asyncHandler(async (req, res) => {
     req.body?.code,
   );
   clearOtpPendingCookie(res);
+  invalidateAdminSessionCache(admin._id);
   res.cookie(COOKIE_NAME, createAdminToken(admin), getCookieOptions());
   void recordActivity({
     actor: admin,
@@ -137,6 +139,7 @@ export const verifyAdmin = (req, res) => {
 --------------------------------------------------------------- */
 export const logoutAdmin = asyncHandler(async (req, res) => {
   await incrementTokenVersion(req.admin._id);
+  invalidateAdminSessionCache(req.admin._id);
 
   res.clearCookie(COOKIE_NAME, getClearCookieOptions());
   return sendSuccess(res, null, "Logged out successfully");
@@ -157,6 +160,7 @@ export const changeAdminPasswordHandler = asyncHandler(async (req, res) => {
     currentPassword,
     newPassword,
   );
+  invalidateAdminSessionCache(req.admin._id);
 
   void recordActivity({
     actor: req.admin,

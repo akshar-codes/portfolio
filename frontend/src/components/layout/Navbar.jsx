@@ -29,6 +29,15 @@ export default function Navbar() {
 
   const [openDesktopId, setOpenDesktopId] = useState(null);
 
+  const withPreviewParam = (to) => {
+    if (!isPreview || !to || to.startsWith("http")) return to;
+    const [pathPart, hashPart] = to.split("#");
+    if (/[?&]preview=/.test(pathPart)) return to;
+    const sep = pathPart.includes("?") ? "&" : "?";
+    const nextPath = `${pathPart}${sep}preview=1`;
+    return hashPart !== undefined ? `${nextPath}#${hashPart}` : nextPath;
+  };
+
   const isActive = (path) => {
     if (!path || path.startsWith("http")) return false;
     if (path === "/") return location.pathname === "/";
@@ -90,7 +99,7 @@ export default function Navbar() {
     }
 
     return (
-      <Link to={item.path} {...commonProps}>
+      <Link to={withPreviewParam(item.path)} {...commonProps}>
         {content}
       </Link>
     );
@@ -110,7 +119,7 @@ export default function Navbar() {
           className="section-container flex items-center justify-between h-20"
         >
           <Link
-            to="/"
+            to={withPreviewParam("/")}
             className="flex items-center gap-0.5 no-underline"
             style={{ textDecoration: "none" }}
           >
@@ -204,7 +213,7 @@ export default function Navbar() {
 
             {nav?.ctaEnabled && nav?.ctaUrl && (
               <Link
-                to={nav.ctaUrl}
+                to={withPreviewParam(nav.ctaUrl)}
                 className="no-underline px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-200"
                 style={{
                   display: "inline-flex",
@@ -260,7 +269,7 @@ export default function Navbar() {
           ) : (
             <Link
               key={item._id ?? item.path}
-              to={item.path}
+              to={withPreviewParam(item.path)}
               className="flex-1 flex items-center justify-center py-4 no-underline text-xs font-semibold tracking-tight transition-colors duration-200 whitespace-nowrap px-3"
               style={{
                 textDecoration: "none",
